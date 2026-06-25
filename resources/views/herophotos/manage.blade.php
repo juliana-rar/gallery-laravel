@@ -1,0 +1,107 @@
+@extends('layouts.app')
+
+@push('extra_css')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/gallery/add_image.css') }}">
+<link rel="stylesheet" href="{{ asset('css/herophotos/manage.css') }}">
+@endpush
+
+@section('content')
+<section class="gallery-form hp-manage">
+    <div class="gf-card">
+        <p class="gf-eyebrow" data-es="Portada" data-en="Cover">Cover</p>
+        <h1 data-es="Fotos del hero" data-en="Hero photos">Hero photos</h1>
+
+        <form action="" method="POST" enctype="multipart/form-data">
+            @csrf
+
+            <div class="gf-field">
+                <label><i class="fa-solid fa-image"></i> <span data-es="Imagen (apaisada, alta resolución)" data-en="Image (landscape, high resolution)">Image (landscape, high resolution)</span></label>
+                <label class="gf-drop" id="gfDrop">
+                    <input type="file" name="image" id="gfFile" accept="image/*" required hidden>
+                    <img id="gfPreview" alt="">
+                    <span id="gfPlaceholder"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-es="Haz clic o arrastra una imagen aquí" data-en="Click or drag an image here">Click or drag an image here</span></span>
+                </label>
+                <p class="gf-err">@error('image')<small class="text-danger">{{ $message }}</small>@enderror</p>
+            </div>
+
+            <div class="gf-field">
+                <label><i class="fa-solid fa-heading"></i> <span data-es="Título (opcional)" data-en="Title (optional)">Title (optional)</span></label>
+                <input type="text" name="title" value="{{ old('title', '') }}">
+                <input type="text" name="title_en" value="{{ old('title_en', '') }}" placeholder="English (optional)">
+            </div>
+
+            <div class="gf-field">
+                <label><i class="fa-solid fa-quote-left"></i> <span data-es="Subtítulo (opcional)" data-en="Subtitle (optional)">Subtitle (optional)</span></label>
+                <input type="text" name="subtitle" value="{{ old('subtitle', '') }}">
+                <input type="text" name="subtitle_en" value="{{ old('subtitle_en', '') }}" placeholder="English (optional)">
+            </div>
+
+            <div class="gf-row">
+                <div class="gf-field">
+                    <label><i class="fa-solid fa-arrow-down-1-9"></i> <span data-es="Orden" data-en="Order">Order</span></label>
+                    <input type="number" name="order" value="{{ old('order', '0') }}">
+                </div>
+                <div class="gf-field gf-check">
+                    <label class="gf-switch">
+                        <input type="checkbox" name="is_active" checked>
+                        <span></span> <span data-es="Visible en la portada" data-en="Visible on the cover">Visible on the cover</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="gf-submit"><i class="fa-solid fa-plus"></i> <span data-es="Añadir al hero" data-en="Add to hero">Add to hero</span></button>
+        </form>
+    </div>
+
+    <!-- Fotos existentes -->
+    <div class="hp-list-wrap">
+        <h2 data-es="En la portada" data-en="On the cover">On the cover</h2>
+        <div class="hp-list">
+            @forelse($photos as $photo)
+            <figure class="hp-card{{ !$photo->is_active ? ' is-hidden' : '' }}">
+                <img src="{{ $photo->image_url }}" alt="{{ $photo->title }}">
+                <figcaption>
+                    <div class="hp-card-info">
+                        <strong>{{ $photo->title ?: '(sin título)' }}</strong>
+                        <span><span data-es="Orden" data-en="Order">Order</span> {{ $photo->order }}</span>
+                    </div>
+                    <div class="hp-card-actions">
+                        <a href="{{ route('herophotos.toggle_photo', $photo->id) }}" title="{{ $photo->is_active ? 'Ocultar' : 'Mostrar' }}">
+                            <i class="fa-solid {{ $photo->is_active ? 'fa-eye' : 'fa-eye-slash' }}"></i>
+                        </a>
+                        <a href="{{ route('herophotos.delete_photo', $photo->id) }}" class="hp-del" title="Eliminar"
+                           onclick="return confirm('¿Eliminar esta foto del hero?');">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </div>
+                </figcaption>
+            </figure>
+            @empty
+            <p class="hp-empty" data-es="Aún no hay fotos en la portada." data-en="No cover photos yet.">No cover photos yet.</p>
+            @endforelse
+        </div>
+    </div>
+</section>
+
+<script>
+    const file = document.getElementById('gfFile');
+    const preview = document.getElementById('gfPreview');
+    const placeholder = document.getElementById('gfPlaceholder');
+    const drop = document.getElementById('gfDrop');
+    file.addEventListener('change', () => {
+        const f = file.files[0];
+        if (!f) return;
+        preview.src = URL.createObjectURL(f);
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        drop.classList.add('has-image');
+    });
+    ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('dragging'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dragging'); }));
+    drop.addEventListener('drop', e => {
+        if (e.dataTransfer.files.length) { file.files = e.dataTransfer.files; file.dispatchEvent(new Event('change')); }
+    });
+</script>
+@endsection

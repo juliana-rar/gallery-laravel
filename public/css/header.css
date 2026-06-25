@@ -1,0 +1,300 @@
+/* ===========================================================
+   Menú overlay — botó hamburguesa a la cantonada superior
+   dreta + menú centrat sobre fons negre translúcid
+   =========================================================== */
+
+:root {
+    --menu-brass: var(--accent, #c2a878);
+}
+
+/* ---------- Logo (fix, dalt-esquerra → home) ---------- */
+.site-logo {
+    position: fixed; /* segueix l'scroll, com la creu i el botó d'idioma */
+    top: 16px;
+    left: 16px;
+    z-index: 95;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+    /* A la home el logo NO segueix l'scroll: es queda dalt i marxa amb la pàgina */
+    .site-logo.home-logo {
+        position: absolute;
+    }
+
+    .site-logo:hover {
+        opacity: 0.9;
+    }
+
+    .site-logo img {
+        display: block;
+        height: 104px;
+        width: auto;
+        max-width: 340px;
+        object-fit: contain;
+    }
+
+    /* Pantalles grans: logo una mica més petit i amb més marge dalt/esquerra */
+    @media (min-width: 1200px) {
+        .site-logo { top: 32px; left: 32px; }
+        .site-logo img { height: 112px; max-width: 380px; }
+    }
+
+    @media (min-width: 1600px) {
+        .site-logo { top: 44px; left: 44px; }
+        .site-logo img { height: 128px; max-width: 440px; }
+    }
+
+/* ---------- Botó hamburguesa (fix, dalt-dreta) ---------- */
+.menu-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 90;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(12, 12, 14, 0.42);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+    .menu-toggle:hover {
+        border-color: var(--menu-brass);
+        background: rgba(12, 12, 14, 0.6);
+    }
+
+    .menu-toggle span {
+        position: absolute;
+        left: 50%;
+        width: 22px;
+        height: 2px;
+        border-radius: 2px;
+        background: #fff;
+        transform: translateX(-50%);
+        transition: transform 0.3s ease, opacity 0.25s ease, background 0.3s ease;
+    }
+
+        .menu-toggle span:nth-child(1) { top: 19px; }
+        .menu-toggle span:nth-child(2) { top: 25px; }
+        .menu-toggle span:nth-child(3) { top: 31px; }
+
+    .menu-toggle:hover span { background: var(--menu-brass); }
+
+    /* Estat obert: les barres formen una X */
+    .menu-toggle.is-active span:nth-child(1) { top: 25px; transform: translateX(-50%) rotate(45deg); }
+    .menu-toggle.is-active span:nth-child(2) { opacity: 0; }
+    .menu-toggle.is-active span:nth-child(3) { top: 25px; transform: translateX(-50%) rotate(-45deg); }
+
+/* ---------- Botó d'idioma (a l'esquerra de la creu) ---------- */
+.lang-toggle {
+    position: fixed;
+    top: 20px;
+    right: 84px; /* 20px (creu) + 52px (ample creu) + 12px de marge */
+    z-index: 90;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(12, 12, 14, 0.42);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: #fff;
+    font-family: 'Jost', 'Segoe UI', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    /* Visible a totes les pàgines; s'amaga quan el menú està obert */
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease,
+                border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+    .lang-toggle:hover {
+        border-color: var(--menu-brass);
+        background: rgba(12, 12, 14, 0.6);
+        color: var(--menu-brass);
+    }
+
+    body.menu-open .lang-toggle {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-6px);
+    }
+
+/* ---------- Icona de perfil (apareix a l'esquerra de la creu quan el menú està obert) ---------- */
+.profile-toggle {
+    position: fixed;
+    top: 20px;
+    right: 84px; /* mateixa posició que el botó d'idioma: a l'esquerra de la creu */
+    z-index: 95;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(12, 12, 14, 0.42);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    /* Amagat per defecte; només es mostra quan el menú està obert */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease,
+                border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+    .profile-toggle:hover {
+        border-color: var(--menu-brass);
+        background: rgba(12, 12, 14, 0.6);
+        color: var(--menu-brass);
+    }
+
+    body.menu-open .profile-toggle {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+/* ---------- Menú: overlay a tota la pàgina, text centrat ---------- */
+.site-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+    font-family: 'Jost', 'Segoe UI', sans-serif;
+}
+
+    .site-menu.open {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Vídeo d'exilium de fons del menú */
+    .site-menu .menu-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+    }
+
+    /* Enfosquit sobre el vídeo perquè el text es llegeixi */
+    .site-menu .menu-video-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: rgba(0, 0, 0, 0.62);
+    }
+
+    .site-menu ul {
+        position: relative;
+        z-index: 2;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+    }
+
+        /* L'animació d'entrada va al <li> perquè el :hover del <a>
+           pugui escalar sense que el fill-mode de l'animació la trepitgi.
+           Apareixen amb un degradat que es revela des del centre cap amunt i
+           cap avall (màscara que creix). */
+        .site-menu li {
+            opacity: 0;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 50%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 50%, transparent 100%);
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: 100% 0%;
+            mask-size: 100% 0%;
+        }
+
+        .site-menu li a {
+            display: inline-block;
+            padding: 12px 26px;
+            font-size: clamp(1.4rem, 3.4vw, 2.3rem);
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+            .site-menu li a:hover {
+                transform: scale(1.12);
+            }
+
+    /* Entrada esglaonada dels enllaços quan s'obre */
+    .site-menu.open li {
+        animation: menuFade 0.7s ease forwards;
+    }
+
+        .site-menu.open li:nth-child(1) { animation-delay: 0.08s; }
+        .site-menu.open li:nth-child(2) { animation-delay: 0.14s; }
+        .site-menu.open li:nth-child(3) { animation-delay: 0.20s; }
+        .site-menu.open li:nth-child(4) { animation-delay: 0.26s; }
+        .site-menu.open li:nth-child(5) { animation-delay: 0.32s; }
+        .site-menu.open li:nth-child(6) { animation-delay: 0.38s; }
+
+@keyframes menuFade {
+    to {
+        opacity: 1;
+        -webkit-mask-size: 100% 300%;
+        mask-size: 100% 300%;
+    }
+}
+
+/* Evita scroll del fons quan el menú està obert */
+body.menu-open {
+    overflow: hidden;
+}
+
+/* ---------- Mòbil ---------- */
+@media (max-width: 768px) {
+    .menu-toggle { top: 14px; right: 14px; width: 48px; height: 48px; }
+    .lang-toggle { top: 14px; right: 72px; width: 48px; height: 48px; } /* 14 + 48 + 10 */
+    .profile-toggle { top: 14px; right: 72px; width: 48px; height: 48px; } /* mateixa posició que l'idioma */
+    .site-logo { top: 10px; left: 12px; }
+    .site-logo img { height: 80px; max-width: 240px; }
+    .site-menu li a { padding: 8px 18px; }
+}

@@ -1,0 +1,93 @@
+.page-numbers {
+    list-style: none;
+    padding: 0;
+    margin: 3rem auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.page-numbers li {
+    display: inline-block;
+}
+
+/* Enlaces normales */
+.page-numbers a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 42px;
+    height: 42px;
+    padding: 0 8px;
+
+    background: linear-gradient(180deg, #161618 0%, #111113 100%);
+    color: #9b968a;
+    font-family: 'Jost', 'Segoe UI', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+
+    text-decoration: none;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hover en enlaces normales */
+.page-numbers a:hover {
+    color: #fff;
+    border-color: var(--accent, #c2a878);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(194, 168, 120, 0.15);
+}
+
+/* Página actual (activa) — acento latón */
+.page-numbers .active a {
+    background: var(--accent, #c2a878);
+    color: #0a0a0a;
+    font-weight: 700;
+    border-color: var(--accent, #c2a878);
+    cursor: default;
+    box-shadow: 0 8px 20px rgba(194, 168, 120, 0.2);
+}
+
+/* Flechas (anterior / siguiente) */
+.page-numbers a i {
+    font-size: 1.1rem;
+}
+
+/* Flecha siguiente se mueve un poco al hover */
+.page-numbers a[href*="next"] i {
+    transition: transform 0.3s ease;
+}
+
+.page-numbers a[href*="next"]:hover i {
+    transform: translateX(4px);
+}
+
+/* Flecha anterior (rotamos el icono si usas el mismo) */
+.page-numbers a[href*="previous"] i {
+    transform: rotate(180deg);
+}
+
+.page-numbers a[href*="previous"]:hover i {
+    transform: rotate(180deg) translateX(4px);
+}
+
+/* Responsive - cuando hay muchas páginas */
+@media (max-width: 480px) {
+    .page-numbers {
+        gap: 6px;
+    }
+    
+    .page-numbers a {
+        min-width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+    }
+}

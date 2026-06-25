@@ -1,0 +1,163 @@
+/* ===========================================================
+   Detalle de Eportfolio — estilo HOME
+   Hero a sangre (navbar flotando encima) · serif · latón
+   =========================================================== */
+
+.blog_details {
+    --brass: var(--accent, #c2a878);
+    --ink: #d7d2c7;
+    --muted: #9b968a;
+    --tile: #111113;
+    --tile-2: #161618;
+    --line: rgba(255, 255, 255, 0.08);
+
+    background: #0a0a0a;
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+    padding: 0 0 110px;          /* sin aire arriba: el hero llega hasta el navbar flotante */
+}
+
+/* ---------- Hero a sangre (como herophotos del home) ---------- */
+.blog_details .post-hero {
+    position: relative;
+    width: 100%;
+    height: 88vh;
+    min-height: 560px;
+    overflow: hidden;
+}
+
+    .blog_details .post-banner {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .blog_details .post-hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top,
+            rgba(8, 7, 6, 0.92) 0%,
+            rgba(8, 7, 6, 0.15) 45%,
+            rgba(8, 7, 6, 0.45) 100%);
+    }
+
+    .blog_details .post-hero-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 12%;
+        z-index: 2;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 8vw;
+    }
+
+        .blog_details .post-eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--brass);
+            margin: 0 0 16px;
+        }
+
+        .blog_details .post-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: clamp(2.6rem, 6vw, 5rem);
+            line-height: 1.03;
+            color: #fff;
+            margin: 0;
+            letter-spacing: 0.5px;
+            max-width: 20ch;
+            text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+        }
+
+/* ---------- Cuerpo del artículo (columna editorial sobre fondo oscuro) ---------- */
+.blog_details .post {
+    max-width: 720px;
+    margin: 80px auto 0;
+    padding: 0 24px;
+}
+
+.blog_details .post-body {
+    font-size: 1.18rem;
+    line-height: 2;
+    color: var(--ink);
+    font-weight: 300;
+    letter-spacing: 0.2px;
+}
+
+.blog_details .post-body p { margin: 0 0 26px; }
+
+/* Párrafo de entrada — lead editorial */
+.blog_details .post-body > p:first-of-type {
+    font-size: 1.36rem;
+    line-height: 1.75;
+    font-weight: 300;
+    color: #efece4;
+}
+
+.blog_details .post-body a {
+    color: var(--brass);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(194, 168, 120, 0.35);
+}
+.blog_details .post-body a:hover { color: #fff; border-color: #fff; }
+
+.blog_details .post-body h1,
+.blog_details .post-body h2,
+.blog_details .post-body h3,
+.blog_details .post-body h4 {
+    font-family: 'Cormorant Garamond', serif;
+    color: #fff;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.5px;
+    margin: 52px 0 18px;
+}
+
+.blog_details .post-body h2 { font-size: 2.1rem; }
+.blog_details .post-body h3 { font-size: 1.7rem; }
+
+/* Imagen como obra enmarcada */
+.blog_details .post-body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 48px auto;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Cita destacada — cartela */
+.blog_details .post-body blockquote {
+    margin: 44px 0;
+    padding: 6px 0 6px 30px;
+    border-left: 2px solid var(--brass);
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.6rem;
+    line-height: 1.45;
+}
+
+/* Separador editorial entre secciones */
+.blog_details .post-body hr {
+    width: 70px;
+    height: 1px;
+    margin: 52px auto;
+    border: 0;
+    background: var(--brass);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .blog_details .post-hero { height: 70vh; min-height: 440px; }
+    .blog_details .post-hero-caption { bottom: 10%; padding: 0 24px; }
+    .blog_details .post { margin-top: 52px; }
+}

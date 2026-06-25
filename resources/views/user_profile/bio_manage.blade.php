@@ -1,0 +1,81 @@
+@extends('layouts.app')
+
+@push('extra_css')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/user_profile/profile.css') }}">
+@endpush
+
+@section('content')
+<section class="profile">
+    <section class="profile-config" id="bioManage">
+        <header class="cfg-head">
+            <a class="cfg-back" href="{{ route('user_profile.profile') }}"><i class="fa-solid fa-arrow-left"></i> <span data-es="Volver al perfil" data-en="Back to profile">Back to profile</span></a>
+            <h3><i class="fa-solid fa-feather"></i> <span data-es="Biografía" data-en="Biography">Biography</span></h3>
+            <p class="cfg-help" data-es="Edita la foto, el texto y la galería de contenido destacado de la página de biografía." data-en="Edit the photo, text and featured-content gallery of the biography page.">Edit the photo, text and featured-content gallery of the biography page.</p>
+        </header>
+
+        <!-- Foto + video + texto -->
+        <form method="POST" action="{{ route('user_profile.update_bio') }}" enctype="multipart/form-data">
+            @csrf
+            <div class="cfg-grid">
+                <div class="set-field">
+                    <label><i class="fa-solid fa-image"></i> <span data-es="Foto de la biografía" data-en="Biography photo">Biography photo</span></label>
+                    <label class="set-favicon" id="setBioPhotoDrop" title="Cambiar foto">
+                        <input type="file" name="bio_photo" accept="image/*" hidden id="setBioPhotoInput">
+                        <img id="setBioPhotoPreview" src="@if($site_settings->url('bio_photo')){{ $site_settings->url('bio_photo') }}@else{{ asset('dessign/logo.jpeg') }}@endif" alt="foto de la biografía">
+                        <span><i class="fa-solid fa-arrow-up-from-bracket"></i> <span data-es="Cambiar foto" data-en="Change photo">Change photo</span></span>
+                    </label>
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-solid fa-video"></i> <span data-es="Video de la biografía" data-en="Biography video">Biography video</span> <small data-es="(opcional)" data-en="(optional)">(optional)</small></label>
+                    <input type="file" name="bio_video" accept="video/*">
+                    @if($site_settings->url('bio_video'))
+                    <small class="set-current"><span data-es="Actual:" data-en="Current:">Current:</span> <a href="{{ $site_settings->url('bio_video') }}" target="_blank">{{ $site_settings->bio_video }}</a></small>
+                    @endif
+                </div>
+                <div class="set-field set-field--full">
+                    <label><i class="fa-solid fa-feather"></i> <span data-es="Texto de la biografía" data-en="Biography text">Biography text</span></label>
+                    <textarea name="bio_text" rows="8" placeholder="Write the biography here…" data-es="Escribe aquí la biografía…" data-en="Write the biography here…">{{ $site_settings->bio_text }}</textarea>
+                    <label><i class="fa-solid fa-feather"></i> <span data-es="Texto de la biografía (inglés)" data-en="Biography text (English)">Biography text (English)</span></label>
+                    <textarea name="bio_text_en" rows="8" placeholder="Biography in English (optional)…">{{ $site_settings->bio_text_en }}</textarea>
+                </div>
+            </div>
+            <button type="submit" class="cfg-save"><i class="fa-solid fa-floppy-disk"></i> <span data-es="Guardar biografía" data-en="Save biography">Save biography</span></button>
+        </form>
+
+        <!-- Contenido destacado: ahora se gestiona desde la galería -->
+        <header class="cfg-head cfg-head--section">
+            <h3><i class="fa-solid fa-star"></i> <span data-es="Contenido destacado" data-en="Featured content">Featured content</span></h3>
+            <p class="cfg-help" data-es="El carrusel de la biografía muestra las obras marcadas como «Contenido destacado». Para añadir o quitar una obra, edítala en la galería y activa o desactiva esa opción." data-en="The biography carousel shows the works marked as «Featured content». To add or remove a work, edit it in the gallery and turn that option on or off.">The biography carousel shows the works marked as «Featured content». To add or remove a work, edit it in the gallery and turn that option on or off.</p>
+        </header>
+
+        <a class="cfg-save" href="{{ route('gallery.my_gallery') }}">
+            <i class="fa-solid fa-images"></i> <span data-es="Ir a la galería" data-en="Go to gallery">Go to gallery</span>
+        </a>
+
+        @if($featured_images && count($featured_images))
+        <div class="bio-photos">
+            @foreach($featured_images as $p)
+            <div class="bio-photo-card">
+                <img src="{{ $p->image_url }}" alt="{{ $p->title }}">
+                @if($p->title)<p>{{ $p->title }}</p>@endif
+                <a class="bio-photo-del" href="{{ route('gallery.edit_image', $p->id) }}" title="Editar obra">
+                    <i class="fa-solid fa-pen"></i></a>
+            </div>
+            @endforeach
+        </div>
+        @else
+        <p class="cfg-help" data-es="Aún no hay obras marcadas como contenido destacado. Edita una obra en tu galería y activa «Contenido destacado»." data-en="No works are marked as featured content yet. Edit a work in your gallery and enable «Featured content».">No works are marked as featured content yet. Edit a work in your gallery and enable «Featured content».</p>
+        @endif
+    </section>
+</section>
+
+<script>
+    document.getElementById("setBioPhotoInput").addEventListener("change", function () {
+        if (this.files[0]) {
+            document.getElementById("setBioPhotoPreview").src = URL.createObjectURL(this.files[0]);
+        }
+    });
+</script>
+@endsection

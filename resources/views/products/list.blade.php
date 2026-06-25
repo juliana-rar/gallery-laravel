@@ -1,0 +1,128 @@
+@extends('layouts.app')
+@push('extra_css')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/miscellany/list.css') }}">
+@endpush
+@section('content')
+<section class="eventss art-list">
+    @if ($site_settings->products_hero2_image || $site_settings->products_hero2_text)
+    <div class="products-hero2">
+        @if ($site_settings->products_hero2_image)
+        <div class="ph2-frame">
+            <img class="ph2-img" src="{{ $site_settings->url('products_hero2_image') }}" alt="">
+        </div>
+        @endif
+        @if ($site_settings->products_hero2_text || $site_settings->products_hero2_text_en)
+        <p class="ph2-text"><span class="lang-es">{{ $site_settings->products_hero2_text }}</span><span class="lang-en">@if ($site_settings->products_hero2_text_en){{ $site_settings->products_hero2_text_en }}@else{{ $site_settings->products_hero2_text }}@endif</span></p>
+        @endif
+    </div>
+    @endif
+
+    <header class="al-head">
+        <h1 class="al-title"><span data-es="Productos" data-en="Products">Products</span></h1>
+        <span class="al-rule"></span>
+    </header>
+
+    <!-- Muro de productos en rejilla uniforme -->
+    <div class="ev-grid">
+        @forelse ($products as $product)
+        @include('products.card', ['product' => $product])
+        @empty
+        <p class="al-empty" data-es="Todavía no hay productos publicados." data-en="No products published yet.">No products published yet.</p>
+        @endforelse
+    </div>
+
+    @if ($products->hasPages())
+    <div class="ev-pagination">
+        @if (! $products->onFirstPage())<a href="?page={{ $products->currentPage() - 1 }}"><i class="fa-solid fa-arrow-left"></i></a>@endif
+        <span>{{ $products->currentPage() }} / {{ $products->lastPage() }}</span>
+        @if ($products->hasMorePages())<a href="?page={{ $products->currentPage() + 1 }}"><i class="fa-solid fa-arrow-right"></i></a>@endif
+    </div>
+    @endif
+</section>
+
+<!-- Modal: ver la imagen del producto en grande al hacer click -->
+<div class="pm-modal" aria-hidden="true">
+    <button class="pm-modal-close" aria-label="Close">&times;</button>
+    <img class="pm-modal-img" src="" alt="">
+</div>
+
+<script>
+    // Abrir la imagen del producto en un modal en vez de ir a la página de detalle
+    (function () {
+        const modal = document.querySelector('.pm-modal');
+        if (!modal) return;
+        const modalImg = modal.querySelector('.pm-modal-img');
+        const closeBtn = modal.querySelector('.pm-modal-close');
+
+        function openModal(src, alt) {
+            modalImg.src = src; modalImg.alt = alt || '';
+            modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+            modalImg.src = ''; document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.art-list .ev-grid .ev-piece a').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                const img = a.querySelector('img');
+                if (!img) return;
+                e.preventDefault();
+                openModal(img.currentSrc || img.src, img.alt);
+            });
+        });
+
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    })();
+</script>
+
+<script>
+    (function () {
+        const grid = document.querySelector('.ev-grid');
+        if (!grid) return;
+        const pieces = Array.from(grid.querySelectorAll('.ev-piece'));
+
+        // --- Masonry que respeta el orden: cada pieza ocupa N filas según su altura ---
+        function rowUnit() {
+            const cs = getComputedStyle(grid);
+            const row = parseFloat(cs.getPropertyValue('grid-auto-rows')) || 8;
+            const gap = parseFloat(cs.getPropertyValue('row-gap')) || 0;
+            return { row, gap };
+        }
+        function resize(piece, unit) {
+            const media = piece.querySelector('.ev-media');
+            if (!media) return;
+            const h = media.getBoundingClientRect().height;
+            if (!h) return;
+            const span = Math.ceil((h + unit.gap) / (unit.row + unit.gap));
+            piece.style.gridRowEnd = 'span ' + span;
+        }
+        function layout() {
+            const unit = rowUnit();
+            pieces.forEach(p => resize(p, unit));
+        }
+
+        pieces.forEach(function (p) {
+            const img = p.querySelector('img');
+            if (img) {
+                if (img.complete) { /* ya cargada */ }
+                else img.addEventListener('load', layout);
+                img.addEventListener('error', layout);
+            }
+        });
+
+        let raf;
+        window.addEventListener('resize', function () {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(layout);
+        });
+        window.addEventListener('load', layout);
+        layout();
+    })();
+</script>
+@endsection

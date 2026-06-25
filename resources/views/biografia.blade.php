@@ -1,0 +1,143 @@
+@extends('layouts.app')
+
+@push('extra_css')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/components/home_showcase.css') }}">
+<link rel="stylesheet" href="{{ asset('css/biografia.css') }}">
+@endpush
+
+@section('content')
+<section class="biografia">
+    <div class="bio-main">
+        <figure class="bio-portrait">
+            <div class="bio-video">
+                <video autoplay loop muted playsinline preload="auto"
+                       disablepictureinpicture controlslist="nofullscreen nodownload noremoteplayback">
+                    <source src="@if($site_settings->url('bio_video')){{ $site_settings->url('bio_video') }}@else{{ asset('dessign/sigfrid-biografia.mp4') }}@endif" type="video/mp4">
+                </video>
+            </div>
+        </figure>
+
+        <div class="bio-intro">
+            <p class="bio-eyebrow" data-es="Sobre el artista" data-en="About the artist">About the artist</p>
+            <h1 class="bio-name">{{ $site_settings->site_title ?: 'Sigfrid' }}</h1>
+            <span class="bio-rule"></span>
+            <div class="bio-text">
+                @if($site_settings->bio_text)
+                    <span class="lang-es">{!! nl2br(e($site_settings->bio_text)) !!}</span><span class="lang-en">@if($site_settings->bio_text_en){!! nl2br(e($site_settings->bio_text_en)) !!}@else{!! nl2br(e($site_settings->bio_text)) !!}@endif</span>
+                @else
+                    <p data-es="Aún no se ha escrito la biografía. Puedes añadirla desde tu perfil → Biografía." data-en="The biography hasn't been written yet. You can add it from your profile → Biography.">The biography hasn't been written yet. You can add it from your profile → Biography.</p>
+                @endif
+            </div>
+        </div>
+    </div>
+</section>
+
+@if($featured_photos && count($featured_photos))
+<!-- Contenido destacado: carrusel coverflow (estilo home, versión grande para biografía) -->
+<section class="home-showcase sc-bio">
+    <div class="sc-stage">
+        <div class="sc-track">
+            @foreach($featured_photos as $p)
+            <div class="sc-slide" data-i="{{ $loop->index }}">
+                <div class="sc-frame">
+                    <img src="{{ $p->image_url }}" alt="{{ $p->title }}" loading="lazy">
+                </div>
+                @if($p->title)
+                <div class="sc-info">
+                    <h3 data-es="{{ $p->title }}" data-en="{{ $p->title_en ?: $p->title }}">{{ $p->title_en ?: $p->title }}</h3>
+                </div>
+                @endif
+            </div>
+            @endforeach
+        </div>
+    </div>
+    <div class="sc-dots"></div>
+</section>
+
+<!-- Visor a pantalla: ver la imagen en grande al hacer click -->
+<div class="sc-lightbox" aria-hidden="true">
+    <button class="sc-lb-close" aria-label="Cerrar">&times;</button>
+    <img class="sc-lb-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    document.querySelectorAll('.home-showcase').forEach(function (sc) {
+        const stage = sc.querySelector('.sc-stage');
+        if (!stage) return;
+        const slides = Array.from(stage.querySelectorAll('.sc-slide'));
+        if (!slides.length) return;
+        const dotsWrap = sc.querySelector('.sc-dots');
+        let index = 0, timer = null;
+        const n = slides.length;
+
+        slides.forEach((_, i) => {
+            const d = document.createElement('button');
+            d.className = 'sc-dot' + (i === 0 ? ' active' : '');
+            d.addEventListener('click', () => go(i, true));
+            dotsWrap.appendChild(d);
+        });
+        const dots = Array.from(dotsWrap.children);
+
+        // 5 piezas visibles: la del medio grande (is-active) y las laterales
+        // cada vez más pequeñas (is-prev/is-next y is-prev2/is-next2).
+        function render() {
+            slides.forEach((s, i) => {
+                s.classList.remove('is-active', 'is-prev', 'is-next', 'is-prev2', 'is-next2');
+                let diff = i - index;
+                if (diff > n / 2) diff -= n;
+                if (diff < -n / 2) diff += n;
+                if (diff === 0) s.classList.add('is-active');        // centro (grande)
+                else if (diff === -1) s.classList.add('is-prev');    // 1ª izquierda
+                else if (diff === 1) s.classList.add('is-next');     // 1ª derecha
+                else if (diff === -2) s.classList.add('is-prev2');   // 2ª izquierda (más chica)
+                else if (diff === 2) s.classList.add('is-next2');    // 2ª derecha (más chica)
+            });
+            dots.forEach((d, i) => d.classList.toggle('active', i === index));
+        }
+        function go(i, user) { index = (i + n) % n; render(); if (user) restart(); }
+        // Más lento y profesional: 7s entre pasos.
+        function restart() { clearInterval(timer); timer = setInterval(() => go(index + 1), 7000); }
+
+        // Lightbox: ver la imagen en grande
+        const lb = document.querySelector('.sc-lightbox');
+        const lbImg = lb ? lb.querySelector('.sc-lb-img') : null;
+        const lbClose = lb ? lb.querySelector('.sc-lb-close') : null;
+        function openLightbox(src, alt) {
+            if (!lb) return;
+            lbImg.src = src; lbImg.alt = alt || '';
+            lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
+            clearInterval(timer);
+        }
+        function closeLightbox() {
+            if (!lb) return;
+            lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true');
+            lbImg.src = ''; restart();
+        }
+        if (lbClose) lbClose.addEventListener('click', closeLightbox);
+        if (lb) lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+        // Click en una pieza grande -> abrir en grande; en las laterales -> avanzar
+        slides.forEach((s, i) => s.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (s.classList.contains('is-active')) {
+                const img = s.querySelector('img');
+                if (img) openLightbox(img.currentSrc || img.src, img.alt);
+            } else {
+                // Click en una lateral -> la lleva al centro
+                go(i, true);
+            }
+        }));
+        stage.addEventListener('mouseenter', () => clearInterval(timer));
+        stage.addEventListener('mouseleave', restart);
+
+        render();
+        if (n > 1) restart();
+    });
+})();
+</script>
+@endif
+@endsection

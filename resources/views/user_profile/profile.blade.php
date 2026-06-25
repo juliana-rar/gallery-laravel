@@ -1,0 +1,107 @@
+@extends('layouts.app')
+
+@push('extra_css')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/user_profile/profile.css') }}">
+@endpush
+
+@section('content')
+<section class="profile">
+    <div>
+
+        <div>
+
+            <div class="avatar-wrap">
+                <img src="{{ auth()->user()->profile_picture_url }}" alt="Foto de perfil">
+                <button type="button" id="openModal" title="Actualizar foto de perfil"><i class="fa-solid fa-camera"></i></button>
+            </div>
+
+            <h2 class="profile-name">{{ $account->full_name ?: $account->username }}</h2>
+            <p class="profile-handle">{{ '@' . $account->username }}</p>
+
+            <p><i class="fa-solid fa-layer-group"></i> <span data-es="Obras" data-en="Works">Works</span>: <strong>{{ $account->galleryImages()->count() }}</strong></p>
+
+            <div id="profileModal">
+                <div>
+                    <div>
+                        <h3><i class="fa-solid fa-camera-retro"></i> <span data-es="Actualizar foto de perfil" data-en="Update profile picture">Update profile picture</span></h3>
+                        <button type="button" id="closeModal">&times;</button>
+                    </div>
+                    <div>
+                        <form method="POST" action="{{ route('user_profile.change_profile_picture') }}" enctype="multipart/form-data">
+                            @csrf
+                            <div>
+                                <input type="file" name="profile_image" required>
+                            </div>
+                            <div>
+                                <button type="submit"><i class="fa-solid fa-floppy-disk"></i> <span data-es="Guardar cambios" data-en="Save changes">Save changes</span></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de edición -->
+            <form action="{{ route('user_profile.profile') }}" method="POST">
+                @csrf
+                <div>
+                    <label><i class="fa-solid fa-user"></i> <span data-es="Nombre" data-en="First name">First name</span></label>
+                    <input name="first_name" value="{{ old('first_name', $account->first_name) }}" type="text">
+                    <p>@error('first_name')<small class="text-danger">{{ $message }}</small>@enderror</p>
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-id-card"></i> <span data-es="Apellido" data-en="Last name">Last name</span></label>
+                    <input name="last_name" value="{{ old('last_name', $account->last_name) }}" type="text">
+                    <p>@error('last_name')<small class="text-danger">{{ $message }}</small>@enderror</p>
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-at"></i> <span data-es="Usuario" data-en="Username">Username</span></label>
+                    <input name="username" value="{{ old('username', $account->username) }}" type="text">
+                    <p>@error('username')<small class="text-danger">{{ $message }}</small>@enderror</p>
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-envelope"></i> <span data-es="Email" data-en="Email">Email</span></label>
+                    <input name="email" value="{{ old('email', $account->email) }}" type="email">
+                    <p>@error('email')<small class="text-danger">{{ $message }}</small>@enderror</p>
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-lock"></i> <span data-es="Nueva contraseña" data-en="New password">New password</span></label>
+                    <input name="new_password" type="password">
+                </div>
+                <div>
+                    <label><i class="fa-solid fa-lock"></i> <span data-es="Confirmar contraseña" data-en="Confirm password">Confirm password</span></label>
+                    <input name="confirm_password" type="password">
+                </div>
+                <div>
+                    <button type="submit"><i class="fa-solid fa-rotate"></i> <span data-es="Actualizar" data-en="Update">Update</span></button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Columna derecha: Grid de enlaces -->
+        <div>
+            <a href="{{ route('miscellany.my_miscellany') }}"><i class="fa-solid fa-lightbulb"></i><span>{{ $site_settings->nav_miscellany ?: 'Tips' }}</span></a>
+            <a href="{{ route('products.my_products') }}"><i class="fa-solid fa-box-open"></i><span><span data-es="Productos" data-en="Products">Products</span></span></a>
+            <a href="{{ route('gallery.my_gallery') }}"><i class="fa-solid fa-images"></i><span>{{ $site_settings->nav_gallery ?: 'Galería' }}</span></a>
+            <a href="{{ route('herophotos.manage') }}"><i class="fa-solid fa-panorama"></i><span data-es="Fotos de portada" data-en="Cover photos">Cover photos</span></a>
+            <a href="{{ route('user_profile.bio_manage') }}"><i class="fa-solid fa-feather"></i><span data-es="Biografía" data-en="Biography">Biography</span></a>
+            <a href="{{ route('user_profile.exhibitions_manage') }}"><i class="fa-solid fa-calendar-day"></i><span data-es="Exhibiciones" data-en="Exhibitions">Exhibitions</span></a>
+            <a href="{{ route('user_profile.site_config') }}"><i class="fa-solid fa-gear"></i><span data-es="Configuración" data-en="Settings">Settings</span></a>
+        </div>
+    </div>
+
+    <a class="profile-logout" href="{{ route('user_profile.logout') }}">
+        <i class="fa-solid fa-right-from-bracket"></i> <span data-es="Cerrar sesión" data-en="Log out">Log out</span>
+    </a>
+</section>
+
+<script>
+    document.getElementById("openModal").onclick = function () {
+        document.getElementById("profileModal").style.display = "flex";
+    };
+    document.getElementById("closeModal").onclick = function () {
+        document.getElementById("profileModal").style.display = "none";
+    };
+</script>
+@endsection

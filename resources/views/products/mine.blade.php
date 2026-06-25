@@ -1,0 +1,135 @@
+@extends('layouts.app')
+
+@push('extra_css')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/miscellany/mine.css') }}">
+@endpush
+
+@section('content')
+<section class="my-events">
+    <header class="me-head">
+        <div>
+            <p class="me-eyebrow" data-es="Tu colección" data-en="Your collection">Your collection</p>
+            <h1 class="me-title"><span data-es="Productos" data-en="Products">Products</span></h1>
+        </div>
+        <div class="me-actions-head">
+            <a class="me-add" href="{{ route('products.add_product') }}">
+                <i class="fa-solid fa-plus"></i> <span data-es="Añadir producto" data-en="Add product">Add product</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Configuración del hero de la página pública de productos -->
+    <form class="ph-config" method="POST" action="{{ route('products.update_products_hero') }}" enctype="multipart/form-data">
+        @csrf
+        <h2 class="ph-config-title"><i class="fa-solid fa-image"></i> <span data-es="Hero de productos" data-en="Products hero">Products hero</span> <small data-es="(imagen centrada mediana y texto breve debajo)" data-en="(medium centered image and short text below)">(medium centered image and short text below)</small></h2>
+        <div class="ph-config-grid">
+            <label class="ph-config-drop" id="phHero2Drop" title="Cambiar imagen">
+                <input type="file" name="products_hero2_image" accept="image/*" hidden id="phHero2Input">
+                <img id="phHero2Preview" src="@if ($site_settings->products_hero2_image){{ $site_settings->url('products_hero2_image') }}@else{{ asset('default_event_image.jpg') }}@endif" alt="segundo hero actual">
+                <span><i class="fa-solid fa-arrow-up-from-bracket"></i> <span data-es="Cambiar imagen" data-en="Change image">Change image</span></span>
+            </label>
+            <div class="ph-config-fields">
+                <label data-es="Texto (español)" data-en="Text (Spanish)">Text (Spanish)</label>
+                <textarea name="products_hero2_text" rows="2" placeholder="Texto breve debajo de la imagen…">{{ $site_settings->products_hero2_text }}</textarea>
+                <label data-es="Texto (inglés)" data-en="Text (English)">Text (English)</label>
+                <textarea name="products_hero2_text_en" rows="2" placeholder="Short text (English, optional)…">{{ $site_settings->products_hero2_text_en }}</textarea>
+            </div>
+        </div>
+
+        <button type="submit" class="ph-config-save"><i class="fa-solid fa-floppy-disk"></i> <span data-es="Guardar heroes" data-en="Save heroes">Save heroes</span></button>
+    </form>
+
+    @if (count($products))
+    <p class="me-reorder-hint"><i class="fa-solid fa-up-down-left-right"></i> <span data-es="Arrastra el icono de cada producto para cambiar el orden en que se ve." data-en="Drag each product's handle to change the order it appears in.">Drag each product's handle to change the order it appears in.</span></p>
+    @endif
+
+    <div class="me-grid me-grid--reorder" data-reorder-url="{{ route('products.reorder_products') }}" data-csrf="{{ csrf_token() }}">
+        @forelse ($products as $product)
+        <article class="me-card" data-id="{{ $product->id }}">
+            <span class="me-move" draggable="true" title="Arrastra para reordenar"><i class="fa-solid fa-up-down-left-right"></i></span>
+            <a class="me-thumb" href="{{ route('products.product_details', $product->slug) }}">
+                @if ($product->image)
+                <img src="{{ $product->image_url }}" alt="{{ $product->title }}">
+                @else
+                <img src="{{ asset('default_event_image.jpg') }}" alt="{{ $product->title }}">
+                @endif
+            </a>
+            <div class="me-body">
+                <h3>{{ Str::limit($product->title, 40) }}</h3>
+                <div class="me-actions">
+                    <a href="{{ route('products.update_product', $product->slug) }}" title="Editar"><i class="fa fa-edit"></i></a>
+                    <a href="?delete={{ $product->id }}" class="me-del" title="Eliminar"
+                       onclick="return confirm('¿Eliminar «{{ $product->title }}»?');"><i class="fa fa-trash"></i></a>
+                </div>
+            </div>
+        </article>
+        @empty
+        <p class="me-empty"><span data-es="Todavía no has publicado ningún producto." data-en="You haven't published any product yet.">You haven't published any product yet.</span> <a href="{{ route('products.add_product') }}" data-es="Añade el primero" data-en="Add the first one">Add the first one</a>.</p>
+        @endforelse
+    </div>
+</section>
+
+<script>
+    // Previsualización de las imágenes de los heroes al elegir archivo
+    (function () {
+        [['phHero2Input', 'phHero2Preview']].forEach(function (pair) {
+            var input = document.getElementById(pair[0]);
+            var preview = document.getElementById(pair[1]);
+            if (!input || !preview) return;
+            input.addEventListener('change', function () {
+                if (this.files[0]) preview.src = URL.createObjectURL(this.files[0]);
+            });
+        });
+    })();
+
+    // Reordenar productos por arrastre (Mis productos) — guarda el orden de /products
+    (function () {
+        const grid = document.querySelector('.me-grid--reorder');
+        if (!grid) return;
+        const url = grid.dataset.reorderUrl;
+        const csrf = grid.dataset.csrf;
+        let dragEl = null;
+
+        grid.querySelectorAll('img, video, a').forEach(el => el.setAttribute('draggable', 'false'));
+
+        grid.querySelectorAll('.me-move').forEach(function (handle) {
+            const card = handle.closest('.me-card');
+            handle.addEventListener('dragstart', function (e) {
+                dragEl = card;
+                card.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                try { e.dataTransfer.setData('text/plain', card.dataset.id); } catch (err) {}
+                try { e.dataTransfer.setDragImage(card, 30, 30); } catch (err) {}
+            });
+            handle.addEventListener('dragend', function () {
+                if (!dragEl) return;
+                dragEl.classList.remove('dragging');
+                dragEl = null;
+                saveOrder();
+            });
+        });
+
+        grid.querySelectorAll('.me-card').forEach(function (card) {
+            card.addEventListener('dragover', function (e) {
+                if (!dragEl || card === dragEl) return;
+                e.preventDefault();
+                const box = card.getBoundingClientRect();
+                const after = (e.clientY - box.top) / box.height > 0.5
+                           || (e.clientX - box.left) / box.width > 0.5;
+                if (after) card.after(dragEl); else card.before(dragEl);
+            });
+        });
+
+        function saveOrder() {
+            const ids = Array.from(grid.querySelectorAll('.me-card')).map(c => c.dataset.id);
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrf, 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'order=' + ids.join(',')
+            }).catch(() => {});
+        }
+    })();
+</script>
+@endsection

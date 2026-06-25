@@ -1,0 +1,99 @@
+@extends('layouts.app')
+
+@push('extra_css')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/user_profile/profile.css') }}">
+@endpush
+
+@section('content')
+<section class="profile">
+    <section class="profile-config" id="siteConfig">
+        <header class="cfg-head">
+            <a class="cfg-back" href="{{ route('user_profile.profile') }}"><i class="fa-solid fa-arrow-left"></i> <span data-es="Volver al perfil" data-en="Back to profile">Back to profile</span></a>
+            <h3><i class="fa-solid fa-gear"></i> <span data-es="Configuración del sitio" data-en="Site settings">Site settings</span></h3>
+            <p class="cfg-help" data-es="Personaliza el título, el logo, el video del inicio, el color de acento y los enlaces de redes." data-en="Customize the title, logo, home video, accent color and social links.">Customize the title, logo, home video, accent color and social links.</p>
+        </header>
+
+        <form method="POST" action="{{ route('user_profile.update_site_settings') }}" enctype="multipart/form-data">
+            @csrf
+            <div class="cfg-grid">
+                <div class="set-field">
+                    <label><i class="fa-solid fa-heading"></i> <span data-es="Título del sitio" data-en="Site title">Site title</span> <small data-es="(pestaña del navegador y footer)" data-en="(browser tab and footer)">(browser tab and footer)</small></label>
+                    <input type="text" name="site_title" value="{{ $site_settings->site_title }}" maxlength="80" required>
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-solid fa-icons"></i> <span data-es="Logo / favicon" data-en="Logo / favicon">Logo / favicon</span> <small data-es="(pestaña del navegador)" data-en="(browser tab)">(browser tab)</small></label>
+                    <label class="set-favicon" id="setFaviconDrop" title="Cambiar logo">
+                        <input type="file" name="favicon" accept="image/*" hidden id="setFaviconInput">
+                        <img id="setFaviconPreview" src="@if($site_settings->url('favicon')){{ $site_settings->url('favicon') }}@else{{ 'https://i.ibb.co/XWXdqFc/LOGO.png' }}@endif" alt="logo actual">
+                        <span><i class="fa-solid fa-arrow-up-from-bracket"></i> <span data-es="Cambiar logo" data-en="Change logo">Change logo</span></span>
+                    </label>
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-solid fa-image"></i> <span data-es="Logo del inicio" data-en="Home logo">Home logo</span> <small data-es="(esquina superior izquierda del home)" data-en="(top-left corner of the home page)">(top-left corner of the home page)</small></label>
+                    <label class="set-favicon" id="setLogoDrop" title="Cambiar logo del inicio">
+                        <input type="file" name="home_logo" accept="image/*" hidden id="setLogoInput">
+                        <img id="setLogoPreview" src="@if($site_settings->url('home_logo')){{ $site_settings->url('home_logo') }}@else{{ asset('dessign/logo.jpeg') }}@endif" alt="logo del inicio actual">
+                        <span><i class="fa-solid fa-arrow-up-from-bracket"></i> <span data-es="Cambiar logo" data-en="Change logo">Change logo</span></span>
+                    </label>
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-solid fa-signature"></i> <span data-es="Firma del footer" data-en="Footer signature">Footer signature</span> <small data-es="(imagen al pie de página)" data-en="(image at the bottom of the page)">(image at the bottom of the page)</small></label>
+                    <label class="set-favicon" id="setSignatureDrop" title="Cambiar firma">
+                        <input type="file" name="footer_signature" accept="image/*" hidden id="setSignatureInput">
+                        <img id="setSignaturePreview" src="@if($site_settings->url('footer_signature')){{ $site_settings->url('footer_signature') }}@else{{ asset('dessign/signature.png') }}@endif" alt="firma actual">
+                        <span><i class="fa-solid fa-arrow-up-from-bracket"></i> <span data-es="Cambiar firma" data-en="Change signature">Change signature</span></span>
+                    </label>
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-solid fa-film"></i> <span data-es="Video del hero" data-en="Hero video">Hero video</span> <small data-es="(fondo del inicio, en bucle)" data-en="(home background, looped)">(home background, looped)</small></label>
+                    <input type="file" name="hero_video" accept="video/*">
+                    @if($site_settings->url('hero_video'))
+                    <small class="set-current"><span data-es="Actual:" data-en="Current:">Current:</span> <a href="{{ $site_settings->url('hero_video') }}" target="_blank">{{ $site_settings->hero_video }}</a></small>
+                    @endif
+                </div>
+                <div class="set-field set-field--full">
+                    <label><i class="fa-solid fa-align-center"></i> <span data-es="Texto bajo el hero" data-en="Text under the hero">Text under the hero</span> <small data-es="(descripción centrada, debajo del video del inicio)" data-en="(centered description, below the home video)">(centered description, below the home video)</small></label>
+                    <textarea name="hero_text" rows="3" placeholder="A short description shown centered below the home video…" data-es="Una breve descripción que aparece centrada bajo el video del inicio…" data-en="A short description shown centered below the home video…">{{ $site_settings->hero_text }}</textarea>
+                    <textarea name="hero_text_en" rows="3" placeholder="Text under the hero (English, optional)…">{{ $site_settings->hero_text_en }}</textarea>
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-solid fa-palette"></i> <span data-es="Color de acento" data-en="Accent color">Accent color</span> <small data-es="(se aplica a todo el sitio)" data-en="(applies to the whole site)">(applies to the whole site)</small></label>
+                    <input type="color" name="accent_color" value="{{ $site_settings->accent_color ?: '#c2a878' }}" class="set-color">
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-brands fa-instagram"></i> <span data-es="Instagram" data-en="Instagram">Instagram</span> <small data-es="(enlace, se ve en el footer)" data-en="(link, shown in the footer)">(link, shown in the footer)</small></label>
+                    <input type="url" name="instagram_url" value="{{ $site_settings->instagram_url }}" placeholder="https://instagram.com/tu_usuario">
+                </div>
+                <div class="set-field">
+                    <label><i class="fa-brands fa-tiktok"></i> <span data-es="TikTok" data-en="TikTok">TikTok</span> <small data-es="(enlace, se ve en el footer)" data-en="(link, shown in the footer)">(link, shown in the footer)</small></label>
+                    <input type="url" name="tiktok_url" value="{{ $site_settings->tiktok_url }}" placeholder="https://tiktok.com/@tu_usuario">
+                </div>
+            </div>
+            <button type="submit" class="cfg-save"><i class="fa-solid fa-floppy-disk"></i> <span data-es="Guardar" data-en="Save">Save</span></button>
+        </form>
+    </section>
+</section>
+
+<script>
+    // Preview del logo/favicon al elegir archivo
+    document.getElementById("setFaviconInput").addEventListener("change", function () {
+        if (this.files[0]) {
+            document.getElementById("setFaviconPreview").src = URL.createObjectURL(this.files[0]);
+        }
+    });
+    // Preview del logo del inicio al elegir archivo
+    document.getElementById("setLogoInput").addEventListener("change", function () {
+        if (this.files[0]) {
+            document.getElementById("setLogoPreview").src = URL.createObjectURL(this.files[0]);
+        }
+    });
+    // Preview de la firma del footer al elegir archivo
+    document.getElementById("setSignatureInput").addEventListener("change", function () {
+        if (this.files[0]) {
+            document.getElementById("setSignaturePreview").src = URL.createObjectURL(this.files[0]);
+        }
+    });
+</script>
+@endsection

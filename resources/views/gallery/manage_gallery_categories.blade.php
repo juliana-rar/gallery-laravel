@@ -1,0 +1,47 @@
+@extends('layouts.app')
+
+@push('extra_css')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/gallery/manage_gallery_categories.css') }}">
+@endpush
+
+@section('content')
+<section class="manage-cats">
+    <header class="mc-head">
+        <div>
+            <p class="mc-eyebrow">{{ $site_settings->nav_gallery ?: 'Galería' }}</p>
+            <h1 class="mc-title" data-es="Colecciones" data-en="Collections">Collections</h1>
+        </div>
+        <a class="mc-back" href="{{ route('gallery.my_gallery') }}"><i class="fa-solid fa-arrow-left"></i> <span data-es="Mi" data-en="My">My</span> {{ $site_settings->nav_gallery ?: 'Galería' }}</a>
+    </header>
+
+    <form class="mc-add" method="POST" action="{{ route('gallery.manage_gallery_categories') }}">
+        @csrf
+        <input type="text" name="title" placeholder="New collection" data-es="Nueva colección" data-en="New collection" required>
+        <input type="text" name="title_en" placeholder="English (optional)">
+        <button type="submit"><i class="fa-solid fa-plus"></i> <span data-es="Añadir" data-en="Add">Add</span></button>
+    </form>
+
+    <ul class="mc-list">
+        @forelse ($categories as $category)
+        <li class="mc-item">
+            <form class="mc-edit" method="POST" action="{{ route('gallery.edit_gallery_category', $category->id) }}">
+                @csrf
+                <input type="text" name="title" value="{{ $category->title }}" aria-label="Nombre de la colección">
+                <input type="text" name="title_en" value="{{ $category->title_en }}" placeholder="English (optional)" aria-label="Collection name (EN)">
+                <span class="mc-slug">/{{ $category->slug }}</span>
+                <div class="mc-tools">
+                    <button type="submit" class="mc-save" title="Guardar"><i class="fa-solid fa-floppy-disk"></i></button>
+                    <a class="mc-del" href="{{ route('gallery.delete_gallery_category', $category->id) }}"
+                       onclick="return confirm('¿Eliminar «{{ $category->title }}»? Las obras no se borran.');"
+                       title="Eliminar"><i class="fa-solid fa-trash"></i></a>
+                </div>
+            </form>
+        </li>
+        @empty
+        <li class="mc-empty" data-es="Aún no hay colecciones." data-en="No collections yet.">No collections yet.</li>
+        @endforelse
+    </ul>
+</section>
+@endsection

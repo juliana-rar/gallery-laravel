@@ -1,0 +1,61 @@
+# Orchestration of "gallery-laravel" with Podman Compose (DEVELOPMENT).
+# Usage:  podman compose up -d   |   podman compose down
+
+# Own project name: dev (gallery-laravel) and prod (gallery-laravel-prod) coexist.
+name: gallery-laravel
+
+services:
+  # ---------- Database: PostgreSQL ----------
+  db:
+    image: postgres:16-alpine
+    container_name: gallery-laravel-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      # 5432 (local Postgres) and 5433 (sigfrid dev) are taken; expose on 5434.
+      - "5434:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  # ---------- Application: Laravel (artisan serve) ----------
+  web:
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: gallery-laravel-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    # DB_HOST points at the "db" service inside the compose network.
+    environment:
+      DB_HOST: db
+    volumes:
+      # Code mounted for hot reload during development.
+      - .:/app
+      # Keep vendor/ inside the container (not shadowed by the host mount).
+      - vendor:/app/vendor
+    ports:
+      # Development on 8092 (prod uses 8093 with nginx).
+      - "8092:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # Install deps, run migrations and start the dev server.
+    command: >
+      sh -c "composer install --no-interaction --prefer-dist &&
+             php artisan migrate --force &&
+             php artisan serve --host=0.0.0.0 --port=8000"
+
+volumes:
+  dbdata:
+    name: gallerylaravel_dbdata
+  vendor:
+    name: gallerylaravel_vendor

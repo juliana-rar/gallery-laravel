@@ -1,0 +1,194 @@
+/* ===========================================================
+   Categorías de Eportfolios — acorde al diseño de la página
+   (mismo lenguaje que galería: oscuro · serif · latón)
+   =========================================================== */
+
+.manage-cats {
+    --brass: var(--accent, #c2a878);
+    --ink: #ece8df;
+    --muted: #9b968a;
+    --tile: #111113;
+    --tile-2: #161618;
+    --line: rgba(255, 255, 255, 0.08);
+
+    min-height: 80vh;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 90px 24px 110px;
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+}
+
+/* ---------- Cabecera ---------- */
+.manage-cats .mc-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+}
+
+    .manage-cats .mc-eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: var(--brass);
+        margin: 0 0 10px;
+    }
+
+    .manage-cats .mc-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 500;
+        font-size: clamp(2rem, 5vw, 3rem);
+        line-height: 1;
+        color: #fff;
+        margin: 0;
+        letter-spacing: 0.5px;
+    }
+
+    .manage-cats .mc-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: color 0.25s ease, gap 0.25s ease;
+    }
+
+        .manage-cats .mc-back:hover { color: var(--brass); gap: 12px; }
+
+/* ---------- Formulario de alta ---------- */
+.manage-cats .mc-add {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 36px;
+}
+
+    .manage-cats .mc-add input {
+        flex: 1;
+        padding: 14px 18px;
+        border-radius: 4px;
+        border: 1px solid var(--line);
+        background: #0e0e10;
+        color: var(--ink);
+        font-family: 'Jost', sans-serif;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .manage-cats .mc-add input:focus {
+            border-color: var(--brass);
+            box-shadow: 0 0 0 3px rgba(194, 168, 120, 0.15);
+        }
+
+    .manage-cats .mc-add button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 26px;
+        background: var(--brass);
+        color: #11100c;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+        .manage-cats .mc-add button:hover { background: #d4bd8f; transform: translateY(-2px); }
+
+/* ---------- Lista de categorías ---------- */
+.manage-cats .mc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.manage-cats .mc-item {
+    border-top: 1px solid var(--line);
+}
+
+    .manage-cats .mc-item:last-child { border-bottom: 1px solid var(--line); }
+
+.manage-cats .mc-edit {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+}
+
+    .manage-cats .mc-edit input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 14px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #fff;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.25rem;
+        outline: none;
+        transition: border-color 0.3s ease, background 0.3s ease;
+    }
+
+        .manage-cats .mc-edit input:focus {
+            border-color: var(--line);
+            background: #0e0e10;
+        }
+
+    .manage-cats .mc-slug {
+        color: var(--muted);
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        white-space: nowrap;
+    }
+
+    .manage-cats .mc-tools {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+        .manage-cats .mc-tools .mc-save,
+        .manage-cats .mc-tools .mc-del {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+            .manage-cats .mc-tools .mc-save:hover { color: #fff; border-color: var(--brass); }
+            .manage-cats .mc-tools .mc-del:hover { color: #e0796c; border-color: #e0796c; }
+
+.manage-cats .mc-empty {
+    color: var(--muted);
+    font-style: italic;
+    padding: 24px 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 560px) {
+    .manage-cats { padding: 64px 16px 80px; }
+    .manage-cats .mc-add { flex-direction: column; }
+    .manage-cats .mc-add button { padding: 14px; justify-content: center; }
+    .manage-cats .mc-slug { display: none; }
+}
